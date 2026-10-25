@@ -14,7 +14,23 @@ PostgreSQL 17 を Docker で動かします。ホストの localhost:15432 で�
 ```bash
 cp .env.example .env    # POSTGRES_PASSWORD を書き換える
 docker compose up -d
+docker compose ps    # STATUS(healthy) を確認
 psql -h localhost -p 15432 -U sumset -d sumset
 ```
 
 止めるときは `docker compose down`。データは Docker の volume に残ります。
+
+## DB の作成（migrations）
+
+`db/migrations/` の SQL を番号順に psql で適用します。`-1` は 1 ファイルを 1 トランザクションで流す指定（途中で失敗すれば全部戻る）、`-v ON_ERROR_STOP=1` は最初のエラーで止める指定です。一度適用したファイルは書き換えず、変更は次の番号のファイルで行います。
+
+```bash
+psql -h localhost -p 15432 -U sumset -d sumset -v ON_ERROR_STOP=1 -1 -f db/migrations/001_initial_schema.sql
+psql -h localhost -p 15432 -U sumset -d sumset -f db/checks/fk_types.sql    # 外部キーの型が参照先と一致するか検査（type_matches がすべて t）
+```
+
+やり直すときは DB を空にしてから再適用します（消えるのは sumset データベースの中身だけ）。
+
+```bash
+dropdb -h localhost -p 15432 -U sumset sumset && createdb -h localhost -p 15432 -U sumset sumset
+```

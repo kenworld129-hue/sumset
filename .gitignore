@@ -1,6 +1,9 @@
 # ビルド成果物（Maven / Cargo 共通）
 target/
 
+# パスワードハッシュ生成の道具（db/tools）が使う jar（mvn dependency:copy で取得する）
+db/tools/lib/
+
 # 秘密情報（.env.example だけは共有する）
 .env
 .env.*

@@ -76,7 +76,7 @@
 - 主キー・外部キーは BIGINT。Java は `Long`、Rust は `i64`
 - マスタ 3 表（categories / accounts / payment_methods）の主キーは採番を持たない。ID は利用者が入力時に打つコード（業務キー）で、人が決める。外部キーに指されるので、一度付けた番号は変えない
 - users / transactions / budgets の主キーは `GENERATED ALWAYS AS IDENTITY`。アプリは ID を送らない
-- 旧 ID を引き継ぐシードは、マスタ 3 表は普通の INSERT で ID を書き、IDENTITY の表は `INSERT ... OVERRIDING SYSTEM VALUE` で投入して `setval` でカウンタを最大値の次に進める
+- ID を明示して入れるシードは、マスタ 3 表は普通の INSERT で ID を書き、IDENTITY の表は `INSERT ... OVERRIDING SYSTEM VALUE` で投入して、`setval` でカウンタを入れた最大値に合わせる（次の採番は、その続きになる）
 
 ### 3-2. 金額
 

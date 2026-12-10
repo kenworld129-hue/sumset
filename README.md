@@ -29,8 +29,23 @@ psql -h localhost -p 15432 -U sumset -d sumset -v ON_ERROR_STOP=1 -1 -f db/migra
 psql -h localhost -p 15432 -U sumset -d sumset -f db/checks/fk_types.sql    # 外部キーの型が参照先と一致するか検査（type_matches がすべて t）
 ```
 
-やり直すときは DB を空にしてから再適用します（消えるのは sumset データベースの中身だけ）。
+開発用のダミーデータは `db/seed/dev_data.sql` です。migrations を適用した直後の空の DB に 1 回だけ流します（二度目は一意制約違反で止まり、何も変わりません）。ログインのパスワードは 2 人とも `sumset-demo` です。
+
+```bash
+psql -h localhost -p 15432 -U sumset -d sumset -v ON_ERROR_STOP=1 -1 -f db/seed/dev_data.sql
+```
+
+やり直すときは DB を空にしてから、migrations と seed を順に流し直します（消えるのは sumset データベースの中身だけ）。
 
 ```bash
 dropdb -h localhost -p 15432 -U sumset sumset && createdb -h localhost -p 15432 -U sumset sumset
+```
+
+パスワードのハッシュは `db/tools/HashPassword.java` で作れます（Java 17 と Maven が必要）。初回だけ、道具が使う jar を `db/tools/lib/` に取得します。
+
+```bash
+cd db/tools
+mvn dependency:copy -Dartifact=org.springframework.security:spring-security-crypto:6.5.5 -DoutputDirectory=lib
+mvn dependency:copy -Dartifact=org.springframework:spring-jcl:6.2.11 -DoutputDirectory=lib
+java -cp 'lib/*' HashPassword.java    # パスワードを 2 回入力すると、BCrypt のハッシュが 1 行出る
 ```

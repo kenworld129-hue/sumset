@@ -49,3 +49,18 @@ mvn dependency:copy -Dartifact=org.springframework.security:spring-security-cryp
 mvn dependency:copy -Dartifact=org.springframework:spring-jcl:6.2.11 -DoutputDirectory=lib
 java -cp 'lib/*' HashPassword.java    # パスワードを 2 回入力すると、BCrypt のハッシュが 1 行出る
 ```
+
+## Java の学習用ミニプログラム（bootcamp）
+
+`bootcamp/` は、アプリ本体（`web/`）を書く前に Java の基本を確かめた、小さな Maven プロジェクトです（Java 17 と Maven が必要。アプリ本体からは使いません）。取引のクラスと List・Map・Optional で、収支の合計・カテゴリ別の合計・ID での検索を出す `Bootcamp` と、同じ集計を、素の JDBC で開発 DB から読んで出す `JdbcBootcamp` があります。
+
+```bash
+cd bootcamp
+mvn clean compile
+java -cp target/classes sumset.bootcamp.Bootcamp    # プログラムの中に書いた 7 件で集計（DB は使わない）
+
+# 開発 DB から seed の 2026 年 10 月分を読んで集計（migrations と seed を流した後）。上と同じ結果が出る
+# 接続情報は環境変数で渡す。DB_PASSWORD の ... は、.env の POSTGRES_PASSWORD と同じ値にする
+export DB_URL=jdbc:postgresql://localhost:15432/sumset DB_USER=sumset DB_PASSWORD=...
+mvn clean compile exec:java -Dexec.mainClass=sumset.bootcamp.JdbcBootcamp
+```

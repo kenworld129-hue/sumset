@@ -18,5 +18,13 @@ db/tools/lib/
 .vscode/
 .zed/
 
+# Java の言語サーバー（jdtls）が、Maven のプロジェクトの直下に作るファイル
+.project
+.classpath
+.settings/
+
 # Claude Code の個人用指示書（追跡しない）
 CLAUDE.local.md
+
+# tmux 起動スクリプト
+tx_sumset.sh

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- このプロジェクトの名札（座標）。groupId＝まとまりの名前、artifactId＝成果物の名前、version＝版 -->
+    <groupId>sumset</groupId>
+    <artifactId>bootcamp</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+
+    <properties>
+        <!-- Java 17 の文法と標準ライブラリでコンパイルする -->
+        <maven.compiler.release>17</maven.compiler.release>
+        <!-- ソースの文字コード。書かないと、動かす機械の既定が使われる -->
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <!-- PostgreSQL の JDBC ドライバ。コードは java.sql の型しか使わないので、動かす時にだけ要る（runtime） -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>42.7.7</version>
+            <scope>runtime</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- mvn exec:java で main を動かすためのプラグイン。依存の jar をクラスパスに入れて動かす。版を書いて固定する -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.8.0</version>
+            </plugin>
+        </plugins>
+    </build>
+</project>

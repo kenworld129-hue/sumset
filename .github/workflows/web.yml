@@ -1,0 +1,54 @@
+# web/ のビルドとテスト。開発 DB と同じ PostgreSQL を起こし、migrations を流してから、./mvnw verify を流す
+name: web
+
+on:
+  push:
+    branches: [main]
+    # この workflow が頼っているファイルが変わった時だけ動かす
+    paths:
+      - 'web/**'
+      - 'db/migrations/**'
+      - 'compose.yml'
+      - '.env.example'
+      - '.github/workflows/web.yml'
+
+# この実行に渡される通行証（GITHUB_TOKEN）の権限を、リポを読むだけに絞る
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: リポを取ってくる
+        uses: actions/checkout@v7
+
+      # README の「開発 DB の起動」と同じ手順。--wait は、compose.yml の healthcheck が通るまで待つ
+      - name: PostgreSQL を起こす
+        run: |
+          cp .env.example .env
+          docker compose up -d --wait
+
+      # README の「DB の作成（migrations）」と同じオプションで、番号順に流す
+      - name: migrations を流す
+        env:
+          PGPASSWORD: change-me   # .env.example の値。CI の中だけの使い捨ての DB なので、秘密ではない
+        run: |
+          for f in db/migrations/*.sql; do
+            psql -h localhost -p 15432 -U sumset -d sumset -v ON_ERROR_STOP=1 -1 -f "$f"
+          done
+
+      - name: Java 17 を用意する
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: ビルドとテスト
+        working-directory: web
+        env:
+          DB_URL: jdbc:postgresql://localhost:15432/sumset
+          DB_USER: sumset
+          DB_PASSWORD: change-me
+        run: ./mvnw -B verify

@@ -1,0 +1,24 @@
+# 秘密（パスワードや API キー）の混入を調べる。web/ の外にも紛れ得るので、全部の push で動かす
+name: gitleaks
+
+on:
+  push:
+  # 手動実行（Actions の画面の「Run workflow」）。この時は、履歴の全部を調べる
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: リポを、履歴ごと取ってくる
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # 0 は「履歴の全部」。既定は、最新の 1 コミットだけ
+
+      - name: gitleaks で調べる
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

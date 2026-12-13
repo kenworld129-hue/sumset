@@ -1,5 +1,8 @@
 # sumset — Household Finance Data Platform
 
+[![web](https://github.com/kenworld129-hue/sumset/actions/workflows/web.yml/badge.svg)](https://github.com/kenworld129-hue/sumset/actions/workflows/web.yml)
+[![gitleaks](https://github.com/kenworld129-hue/sumset/actions/workflows/gitleaks.yml/badge.svg)](https://github.com/kenworld129-hue/sumset/actions/workflows/gitleaks.yml)
+
 家庭の財務データを記録・検証・集計・配信する、個人運用の小さなデータ基盤。ChatGPT 貼り付け製だった旧版（kakeibo / kakeibo_batch）を設計から自力で作り直しています。
 
 ## 設計文書
@@ -62,6 +65,13 @@ export DB_URL=jdbc:postgresql://localhost:15432/sumset DB_USER=sumset DB_PASSWOR
 ```
 
 起動すると http://localhost:8080 で応答します。画面はまだ無いので、今は 404 が返ります。止めるときは Ctrl+C。
+
+## CI（GitHub Actions）
+
+GitHub Actions で、次の 2 つを自動で実行します。
+
+- [web](.github/workflows/web.yml): `main` への push で、`web/` や `db/migrations/` などが変わった時に動きます。開発 DB と同じ `compose.yml` で PostgreSQL を起こし、migrations を流してから、`./mvnw verify`（ビルドとテスト）を実行します
+- [gitleaks](.github/workflows/gitleaks.yml): すべての push で、パスワードや API キーなどの混入を検査します
 
 ## Java の学習用ミニプログラム（bootcamp）
 

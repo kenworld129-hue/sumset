@@ -50,6 +50,19 @@ mvn dependency:copy -Dartifact=org.springframework:spring-jcl:6.2.11 -DoutputDir
 java -cp 'lib/*' HashPassword.java    # パスワードを 2 回入力すると、BCrypt のハッシュが 1 行出る
 ```
 
+## アプリの起動
+
+`web/` は Spring Boot のアプリです（Java 17 が必要。Maven は、同梱の Maven Wrapper `mvnw` が初回に自動で取得します）。開発 DB を起動した状態で動かします。DB の接続情報は設定ファイルに書かず、環境変数で渡します。
+
+```bash
+cd web
+# DB_PASSWORD の ... は、.env の POSTGRES_PASSWORD と同じ値にする
+export DB_URL=jdbc:postgresql://localhost:15432/sumset DB_USER=sumset DB_PASSWORD=...
+./mvnw spring-boot:run
+```
+
+起動すると http://localhost:8080 で応答します。画面はまだ無いので、今は 404 が返ります。止めるときは Ctrl+C。
+
 ## Java の学習用ミニプログラム（bootcamp）
 
 `bootcamp/` は、アプリ本体（`web/`）を書く前に Java の基本を確かめた、小さな Maven プロジェクトです（Java 17 と Maven が必要。アプリ本体からは使いません）。取引のクラスと List・Map・Optional で、収支の合計・カテゴリ別の合計・ID での検索を出す `Bootcamp` と、同じ集計を、素の JDBC で開発 DB から読んで出す `JdbcBootcamp` があります。

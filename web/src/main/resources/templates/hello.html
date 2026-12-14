@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>hello</title>
+</head>
+<body>
+    <h1 th:text="${message}">（ここに、Controller が Model に入れた message の値が出る）</h1>
+    <p>サーバーの時刻: <span th:text="${now}">（ここに、now の値が出る）</span></p>
+</body>
+</html>

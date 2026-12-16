@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title}">（ここに、画面の題が出る）</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header th:fragment="rail(screen)" class="rail">
+        <a class="mark" th:href="@{/}"><span class="os">red</span><span>sumset</span></a>
+        <h1 class="screen" th:text="${screen}">（ここに、画面の名前が出る）</h1>
+        <form th:action="@{/logout}" method="post">
+            <span class="user" th:text="${session.loginUser.username}">（ここに、ログイン中の名前が出る）</span>
+            <button class="link" type="submit">ログアウト</button>
+        </form>
+    </header>
+</body>
+</html>

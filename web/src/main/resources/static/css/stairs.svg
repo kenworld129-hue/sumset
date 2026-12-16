@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMaxYMax slice" fill="none" stroke="#000">
+  <polyline points="500,940 500,894 590,870" opacity="1.00" stroke-width="3"/>
+  <polyline points="250,795 250,749 340,725" opacity="0.55" stroke-width="3"/>
+  <polyline points="500,894 250,749" opacity="0.80" stroke-width="3"/>
+  <polyline points="500,940 250,795" opacity="0.45" stroke-width="3"/>
+  <polyline points="590,870 590,824 680,800" opacity="1.00" stroke-width="3"/>
+  <polyline points="340,725 340,679 430,655" opacity="0.55" stroke-width="3"/>
+  <polyline points="590,824 340,679" opacity="0.80" stroke-width="3"/>
+  <polyline points="590,870 340,725" opacity="0.45" stroke-width="3"/>
+  <polyline points="680,800 680,754 770,730" opacity="1.00" stroke-width="3"/>
+  <polyline points="430,655 430,609 520,585" opacity="0.55" stroke-width="3"/>
+  <polyline points="680,754 430,609" opacity="0.80" stroke-width="3"/>
+  <polyline points="680,800 430,655" opacity="0.45" stroke-width="3"/>
+  <polyline points="770,730 770,684 860,660" opacity="1.00" stroke-width="3"/>
+  <polyline points="520,585 520,539 610,515" opacity="0.55" stroke-width="3"/>
+  <polyline points="770,684 520,539" opacity="0.80" stroke-width="3"/>
+  <polyline points="770,730 520,585" opacity="0.45" stroke-width="3"/>
+  <polyline points="860,660 860,614 950,590" opacity="1.00" stroke-width="3"/>
+  <polyline points="610,515 610,469 700,445" opacity="0.55" stroke-width="3"/>
+  <polyline points="860,614 610,469" opacity="0.80" stroke-width="3"/>
+  <polyline points="860,660 610,515" opacity="0.45" stroke-width="3"/>
+  <polyline points="950,590 950,544 1040,520" opacity="1.00" stroke-width="3"/>
+  <polyline points="700,445 700,399 790,375" opacity="0.55" stroke-width="3"/>
+  <polyline points="950,544 700,399" opacity="0.80" stroke-width="3"/>
+  <polyline points="950,590 700,445" opacity="0.45" stroke-width="3"/>
+  <polyline points="1040,520 1040,474 1130,450" opacity="1.00" stroke-width="3"/>
+  <polyline points="790,375 790,329 880,305" opacity="0.55" stroke-width="3"/>
+  <polyline points="1040,474 790,329" opacity="0.80" stroke-width="3"/>
+  <polyline points="1040,520 790,375" opacity="0.45" stroke-width="3"/>
+  <polyline points="1130,450 1130,404 1220,380" opacity="1.00" stroke-width="3"/>
+  <polyline points="880,305 880,259 970,235" opacity="0.55" stroke-width="3"/>
+  <polyline points="1130,404 880,259" opacity="0.80" stroke-width="3"/>
+  <polyline points="1130,450 880,305" opacity="0.45" stroke-width="3"/>
+  <polyline points="1220,380 1220,334 1310,310" opacity="1.00" stroke-width="3"/>
+  <polyline points="970,235 970,189 1060,165" opacity="0.55" stroke-width="3"/>
+  <polyline points="1220,334 970,189" opacity="0.80" stroke-width="3"/>
+  <polyline points="1220,380 970,235" opacity="0.45" stroke-width="3"/>
+  <polyline points="1310,310 1310,264 1400,240" opacity="1.00" stroke-width="3"/>
+  <polyline points="1060,165 1060,119 1150,95" opacity="0.55" stroke-width="3"/>
+  <polyline points="1310,264 1060,119" opacity="0.80" stroke-width="3"/>
+  <polyline points="1310,310 1060,165" opacity="0.45" stroke-width="3"/>
+  <polyline points="1400,240 1400,194 1490,170" opacity="1.00" stroke-width="3"/>
+  <polyline points="1150,95 1150,49 1240,25" opacity="0.55" stroke-width="3"/>
+  <polyline points="1400,194 1150,49" opacity="0.80" stroke-width="3"/>
+  <polyline points="1400,240 1150,95" opacity="0.45" stroke-width="3"/>
+  <polyline points="1490,170 1240,25" opacity="0.80" stroke-width="3"/>
+</svg>

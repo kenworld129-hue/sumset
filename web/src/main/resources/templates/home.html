@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>sumset</title>
-</head>
+<head th:replace="~{fragments :: head('ホーム')}"></head>
 <body>
-    <h1>sumset</h1>
-    <p><span th:text="${session.loginUser.username}">（ここに、ログイン中の名前が出る）</span> さん</p>
-    <form th:action="@{/logout}" method="post">
-        <button type="submit">ログアウト</button>
-    </form>
+    <header th:replace="~{fragments :: rail('ホーム')}"></header>
+    <main>
+        <nav class="menu">
+            <a>収支を入力する</a>
+            <a>収支の一覧</a>
+            <a>予算を入力する</a>
+            <a>予算と実績を比べる</a>
+        </nav>
+    </main>
 </body>
 </html>

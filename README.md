@@ -8,7 +8,7 @@
 ## 設計文書
 
 - [DB 再設計ノート](docs/db_redesign_notes.md): 旧版のスキーマの棚卸し（Before）と、R1 で作る 6 テーブルの設計方針・ER 図
-- [アーキテクチャ（web）](docs/architecture.md): リクエストが画面になって返るまでの流れと、パッケージ（層）の分け方
+- [アーキテクチャ（web）](docs/architecture.md): リクエストが画面になって返るまでの流れ、パッケージ（層）の分け方、ログインとリクエストの検査の作り
 - [ADR](docs/adr/): 設計判断の記録
 
 ## 開発 DB の起動
@@ -65,7 +65,7 @@ export DB_URL=jdbc:postgresql://localhost:15432/sumset DB_USER=sumset DB_PASSWOR
 ./mvnw spring-boot:run
 ```
 
-起動すると http://localhost:8080 で応答します。今ある画面は、確認用の http://localhost:8080/hello だけです（トップの `/` は、まだ 404 が返ります）。止めるときは Ctrl+C。
+起動すると http://localhost:8080 で応答します。開くと、ログイン画面に移ります。seed を流した開発 DB なら、ユーザー名 `taro`・パスワード `sumset-demo` でログインできます。今ある画面は、ログイン画面と、ログイン後のホーム画面だけです。止めるときは Ctrl+C。
 
 ## CI（GitHub Actions）
 

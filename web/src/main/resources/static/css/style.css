@@ -12,6 +12,7 @@
     --field: rgba(4, 18, 46, 0.45);           /* 入力欄の地 */
     --glass: rgba(255, 255, 255, 0.07);       /* ガラスの地 */
     --glass-line: rgba(255, 255, 255, 0.24);  /* ガラスの縁 */
+    --line: rgba(185, 203, 237, 0.16);        /* 表の罫線 */
 
     --rail: 11rem;                            /* 左の柱の幅 */
     --left: 3rem;                             /* 中身の左の余白 */
@@ -181,6 +182,53 @@ main { margin-left: var(--rail); padding: 2rem var(--right) 3rem var(--left); }
 .menu a:first-child { padding-top: 1.9rem; padding-bottom: 1.9rem; font-size: 2.2rem; }
 .menu a[href]:hover { background: rgba(255, 255, 255, 0.16); }
 
+/* ---- 一覧。月の切り替え・合計・表 ---- */
+.months { display: flex; gap: 1.6rem; color: var(--muted); }
+.months input { padding: 0.3rem 0; border: 0; border-bottom: 2px solid; background: none; color: var(--text); font: inherit; color-scheme: dark; }
+
+.totals { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem 3rem; margin: 1.4rem 0 2rem; }
+.totals dt { color: var(--muted); font-size: 0.9rem; }
+.totals dd { margin: 0; font-size: 5rem; font-weight: 200; line-height: 1.05; letter-spacing: -0.03em; }
+.totals .small dd { font-size: 1.6rem; font-weight: 300; line-height: 1.5; letter-spacing: normal; }
+
+.table-wrap { overflow-x: auto; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 0.6rem 1.5rem 0.6rem 0; font-weight: 400; text-align: left; white-space: nowrap; }
+th { color: var(--muted); font-size: 0.9rem; }
+td { border-top: 1px solid var(--line); }
+.num { text-align: right; }
+.memo { min-width: 10rem; white-space: normal; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* 収入と支出の見分け。段を分けて、合計・見出し・金額に、同じ色の四角を付ける（青＝収入・橙＝支出） */
+.income { --mark: #4597f0; }
+.expense { --mark: #e0713f; }
+.totals .income dt::before, .totals .expense dt::before, .kind th::before { content: ""; display: inline-block; width: 0.65rem; height: 0.65rem; margin-right: 0.5rem; background: var(--mark); }
+.transactions td.num::after { content: ""; display: inline-block; width: 0.55rem; height: 0.55rem; margin-left: 0.7rem; background: var(--mark); }
+.transactions th.num { padding-right: 2.75rem; }
+.kind th { padding-top: 2.4rem; color: var(--text); font-size: 1.1rem; font-weight: 600; }
+.kind span { margin-left: 0.8rem; color: var(--muted); font-size: 0.9rem; font-weight: 400; }
+tbody:first-child .kind th { padding-top: 0; }
+
+/* ---- 幅が足りない時（スマホと、縦に持ったタブレット）の収支の一覧。1 件を 2 段に折る。上＝日付・カテゴリ・金額、下＝ID・メモ・支払方法か入金先 ---- */
+@media (max-width: 1000px) {
+    .totals dd { font-size: 3.6rem; }
+    .transactions .kind { display: block; padding: 0; border: 0; }
+    .transactions .head { display: none; }
+    .transactions tr { display: grid; grid-template-columns: auto minmax(0, 1fr) fit-content(45%); column-gap: 1rem; padding: 0.6rem 0; border-top: 1px solid var(--line); }
+    .transactions td { padding: 0; border: 0; }
+    .transactions .day { grid-area: 1 / 1; }
+    .transactions .category { grid-area: 1 / 2; }
+    .transactions .num { grid-area: 1 / 3; }
+    .transactions .id { grid-area: 2 / 1; }
+    .transactions .memo { grid-area: 2 / 2; min-width: 0; }
+    .transactions .paid { grid-area: 2 / 3; text-align: right; }
+    .transactions .category, .transactions .paid { white-space: normal; }
+    .transactions .id, .transactions .paid { color: var(--muted); }
+    .transactions .id::before { content: "ID "; }
+}
+
 /* ---- スマホの幅。柱は上の帯になり、ログインの入力欄は縦に並ぶ ---- */
 @media (max-width: 700px) {
     :root {
@@ -220,6 +268,12 @@ main { margin-left: var(--rail); padding: 2rem var(--right) 3rem var(--left); }
     .door .mark { padding: 1.8rem 1.2rem 0; font-size: 25vw; }
     .door form { margin: 0; padding: 1.6rem 1.2rem; border-bottom-width: 0; }
     .door .field, .door .go { flex: 1 1 100%; max-width: none; }
+
+    .totals { gap: 0.4rem 1.5rem; }
+    .totals dd { font-size: 2.6rem; }
+    .totals .small { width: 100%; }
+    .totals .small dd { font-size: 1.3rem; }
+    th, td { padding-right: 1rem; font-size: 0.9rem; }
 
     .menu { padding-top: 1rem; }
     .menu a { font-size: 1.2rem; }

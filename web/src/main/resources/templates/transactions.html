@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('収支の一覧')}"></head>
+<body>
+    <header th:replace="~{fragments :: rail('収支の一覧')}"></header>
+    <main>
+        <form class="months" th:action="@{/transactions}" method="get">
+            <input type="month" name="ym" th:value="${month}" aria-label="見る月">
+            <button class="link" type="submit">表示</button>
+        </form>
+        <dl class="totals">
+            <div th:each="group : ${monthly.groups}" th:class="${group.income} ? 'income' : 'expense'">
+                <dt th:text="${group.income} ? '収入' : '支出'">（収入か、支出）</dt>
+                <dd th:text="${#numbers.formatInteger(group.total, 0, 'COMMA')}">（その合計）</dd>
+            </div>
+            <div class="small"><dt>差引</dt><dd th:text="${#numbers.formatInteger(monthly.balance, 0, 'COMMA')}">（差引）</dd></div>
+        </dl>
+        <div class="table-wrap">
+            <table class="transactions">
+                <tbody th:each="group : ${monthly.groups}" th:class="${group.income} ? 'income' : 'expense'">
+                    <tr class="kind">
+                        <th colspan="6">[[${group.income} ? '収入' : '支出']]<span th:text="|${group.rows.size()} 件|">（件数）</span></th>
+                    </tr>
+                    <tr class="head" th:unless="${group.rows.isEmpty()}">
+                        <th>ID</th><th>日付</th><th>カテゴリ</th><th class="num">金額</th><th th:text="${group.income} ? '入金先' : '支払方法'">（入金先か、支払方法）</th><th>メモ</th>
+                    </tr>
+                    <tr th:each="row : ${group.rows}">
+                        <td class="id" th:text="${row.transactionId}">（取引のID）</td>
+                        <td class="day" th:text="${row.transactionDate}">（日付）</td>
+                        <td class="category" th:text="|${row.categoryId} : ${row.categoryName}|">（カテゴリのIDと名前）</td>
+                        <td class="num" th:text="${#numbers.formatInteger(row.amount, 0, 'COMMA')}">（金額）</td>
+                        <td class="paid" th:text="${row.methodOrAccount}">（入金先か、支払方法）</td>
+                        <td class="memo" th:text="${row.description}">（メモ）</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>

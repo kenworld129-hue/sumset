@@ -211,6 +211,16 @@ td { border-top: 1px solid var(--line); }
 .kind span { margin-left: 0.8rem; color: var(--muted); font-size: 0.9rem; font-weight: 400; }
 tbody:first-child .kind th { padding-top: 0; }
 
+/* ---- 入力。上で支出か収入を選び、欄は縦に並べる。四角の色は、一覧と同じ（青＝収入・橙＝支出） ---- */
+.kinds { display: grid; grid-template-columns: 1fr 1fr; max-width: 26rem; margin-bottom: 1.6rem; }
+.kinds a { padding: 0.6rem 0; border: 1px solid var(--glass-line); text-align: center; }
+.kinds a::before { content: ""; display: inline-block; width: 0.65rem; height: 0.65rem; margin-right: 0.5rem; background: var(--mark); }
+.kinds a[aria-current="true"] { background: var(--light); color: var(--dark); font-weight: 500; }
+
+.entry { display: grid; gap: 1.1rem; max-width: 26rem; }
+.entry .go { margin-top: 0.6rem; }
+.entry .link { justify-self: start; }
+
 /* ---- 幅が足りない時（スマホと、縦に持ったタブレット）の収支の一覧。1 件を 2 段に折る。上＝日付・カテゴリ・金額、下＝ID・メモ・支払方法か入金先 ---- */
 @media (max-width: 1000px) {
     .totals dd { font-size: 3.6rem; }

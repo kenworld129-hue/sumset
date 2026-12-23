@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('収支の入力')}"></head>
+<body>
+    <header th:replace="~{fragments :: rail('収支の入力')}"></header>
+    <main>
+        <nav class="kinds">
+            <a class="expense" th:href="@{/transactions/new}" th:aria-current="${!form.income}">支出</a>
+            <a class="income" th:href="@{/transactions/new(income=true)}" th:aria-current="${form.income}">収入</a>
+        </nav>
+        <form class="entry" th:action="@{/transactions}" th:object="${form}" method="post">
+            <input type="hidden" th:field="*{income}">
+            <label class="field">カテゴリ<input type="text" th:field="*{category}" list="categories" autocomplete="off" required></label>
+            <datalist id="categories">
+                <option th:each="choice : ${choices.categories}" th:value="${choice}"></option>
+            </datalist>
+            <label class="field">日付<input type="date" th:field="*{transactionDate}" required></label>
+            <label class="field">金額<input type="text" th:field="*{amount}" inputmode="numeric" pattern="[1-9][0-9]*" maxlength="12" autocomplete="off" required></label>
+            <label class="field">[[${form.income} ? '入金先口座' : '支払方法']]<input type="text" th:field="*{methodOrAccount}" list="methods-or-accounts" autocomplete="off" required></label>
+            <datalist id="methods-or-accounts">
+                <option th:each="choice : ${choices.methodsOrAccounts}" th:value="${choice}"></option>
+            </datalist>
+            <label class="field">メモ<input type="text" th:field="*{description}" autocomplete="off"></label>
+            <button class="go" type="submit">登録する</button>
+            <a class="link" th:href="@{/transactions}">収支の一覧</a>
+        </form>
+    </main>
+</body>
+</html>

@@ -4,23 +4,28 @@
 <body>
     <header th:replace="~{fragments :: rail('収支の入力')}"></header>
     <main>
+        <dialog class="notice" open th:if="${message}">
+            <p th:text="${message}">（ここに、登録の知らせが出る）</p>
+            <form method="dialog"><button class="go" type="submit" autofocus>OK</button></form>
+        </dialog>
         <nav class="kinds">
             <a class="expense" th:href="@{/transactions/new}" th:aria-current="${!form.income}">支出</a>
             <a class="income" th:href="@{/transactions/new(income=true)}" th:aria-current="${form.income}">収入</a>
         </nav>
         <form class="entry" th:action="@{/transactions}" th:object="${form}" method="post">
             <input type="hidden" th:field="*{income}">
-            <label class="field">カテゴリ<input type="text" th:field="*{category}" list="categories" autocomplete="off" required></label>
+            <p class="error" th:errors="*{income}">（ここに、支出か収入かの指定のエラーが出る）</p>
+            <label class="field">カテゴリ<input type="text" th:field="*{category}" list="categories" autocomplete="off" required><span class="error" th:errors="*{category}">（ここに、カテゴリのエラーが出る）</span></label>
             <datalist id="categories">
                 <option th:each="choice : ${choices.categories}" th:value="${choice}"></option>
             </datalist>
-            <label class="field">日付<input type="date" th:field="*{transactionDate}" required></label>
-            <label class="field">金額<input type="text" th:field="*{amount}" inputmode="numeric" pattern="[1-9][0-9]*" maxlength="12" autocomplete="off" required></label>
-            <label class="field">[[${form.income} ? '入金先口座' : '支払方法']]<input type="text" th:field="*{methodOrAccount}" list="methods-or-accounts" autocomplete="off" required></label>
+            <label class="field">日付<input type="date" th:field="*{transactionDate}" required><span class="error" th:errors="*{transactionDate}">（ここに、日付のエラーが出る）</span></label>
+            <label class="field">金額<input type="text" th:field="*{amount}" inputmode="numeric" pattern="[1-9][0-9]*" title="1 以上の整数を、半角の数字で入れてください（12 桁まで）" maxlength="12" autocomplete="off" required><span class="error" th:errors="*{amount}">（ここに、金額のエラーが出る）</span></label>
+            <label class="field">[[${form.income} ? '入金先口座' : '支払方法']]<input type="text" th:field="*{methodOrAccount}" list="methods-or-accounts" autocomplete="off" required><span class="error" th:errors="*{methodOrAccount}">（ここに、支払方法か入金先口座のエラーが出る）</span></label>
             <datalist id="methods-or-accounts">
                 <option th:each="choice : ${choices.methodsOrAccounts}" th:value="${choice}"></option>
             </datalist>
-            <label class="field">メモ<input type="text" th:field="*{description}" autocomplete="off"></label>
+            <label class="field">メモ<input type="text" th:field="*{description}" autocomplete="off"><span class="error" th:errors="*{description}">（ここに、メモのエラーが出る）</span></label>
             <button class="go" type="submit">登録する</button>
             <a class="link" th:href="@{/transactions}">収支の一覧</a>
         </form>

@@ -13,6 +13,9 @@
     --glass: rgba(255, 255, 255, 0.07);       /* ガラスの地 */
     --glass-line: rgba(255, 255, 255, 0.24);  /* ガラスの縁 */
     --line: rgba(185, 203, 237, 0.16);        /* 表の罫線 */
+    --warn: #ffb49a;                          /* エラーの文字 */
+    --panel: #12336f;                         /* 知らせの箱の地 */
+    --shade: rgba(2, 9, 26, 0.62);            /* 知らせの箱の外に掛ける影 */
 
     --rail: 11rem;                            /* 左の柱の幅 */
     --left: 3rem;                             /* 中身の左の余白 */
@@ -220,6 +223,26 @@ tbody:first-child .kind th { padding-top: 0; }
 .entry { display: grid; gap: 1.1rem; max-width: 26rem; }
 .entry .go { margin-top: 0.6rem; }
 .entry .link { justify-self: start; }
+
+/* 入力のエラーの文。その欄のすぐ下に出す */
+.entry .error { display: block; margin: 0.3rem 0 0; color: var(--warn); font-size: 0.9rem; }
+
+/* 登録できた時の知らせ。画面の真ん中に、箱で 1 回だけ出る。OK を押すと閉じる */
+.notice {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    width: min(24rem, calc(100% - 2rem));
+    margin: auto;
+    padding: 1.6rem 1.4rem 1.4rem;
+    border: 1px solid var(--glass-line);
+    background: var(--panel);
+    color: var(--text);
+    box-shadow: 0 0 0 100vmax var(--shade);
+}
+
+.notice p { margin: 0 0 1.4rem; }
+.notice .go { width: 100%; }
 
 /* ---- 幅が足りない時（スマホと、縦に持ったタブレット）の収支の一覧。1 件を 2 段に折る。上＝日付・カテゴリ・金額、下＝ID・メモ・支払方法か入金先 ---- */
 @media (max-width: 1000px) {

@@ -50,4 +50,16 @@ public class PaymentMethod {
     public String getMethodName() {
         return methodName;
     }
+
+    public Integer getClosingDay() {
+        return closingDay;
+    }
+
+    public Integer getSettlementDay() {
+        return settlementDay;
+    }
+
+    public Integer getSettlementMonthOffset() {
+        return settlementMonthOffset;
+    }
 }

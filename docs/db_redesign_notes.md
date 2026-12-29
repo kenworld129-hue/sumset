@@ -2,6 +2,7 @@
 
 - 作成: 2026-10-08
 - 更新: 2026-10-09（R1-02: マスタ 3 表の主キーを採番なしの業務キーに変更）
+- 更新: 2026-12-27（R1-11: `created_at` も、アプリが入れる形に変更。3-3）
 - 対象: R1 で構築する 6 テーブル（users / categories / accounts / payment_methods / transactions / budgets）
 - 位置づけ: 旧版（kakeibo / kakeibo_batch）のスキーマを棚卸しした Before 分析と、新設計の方針・ER 図。DDL の正は `db/migrations`（R1-02）で、本書は「なぜその列・制約があるか」を残す
 
@@ -86,7 +87,8 @@
 ### 3-3. 日時と日付
 
 - 日時は `TIMESTAMPTZ`。`created_at` と `updated_at` を全テーブルの末尾に `NOT NULL DEFAULT now()` で置く
-- `created_at` は DB の既定値に任せ、アプリは触らない。`updated_at` はアプリが更新のたびに入れる（Spring Data JPA の監査機能。素の JDBC・Rust・手作業の SQL は UPDATE 文に `updated_at = now()` を書く）。書き手が増えてズレが出たら、その時に DB トリガーへ切り替える
+- `created_at` と `updated_at` は、アプリが入れる（Spring Data JPA の監査機能。登録の時は 2 つに同じ値、更新の時は `updated_at` だけ）。素の JDBC・Rust・手作業の SQL は、UPDATE 文に `updated_at = now()` を書く。列の `DEFAULT now()` は、SQL で直接 INSERT する時（seed など）のために残す。書き手が増えてズレが出たら、その時に DB トリガーへ切り替える
+- 初めは「`created_at` は DB の既定値に任せ、`updated_at` だけをアプリが入れる」としていた。その形では、登録したばかりの行で、`updated_at` が `created_at` より前になったので、2 つともアプリに寄せた（2026-12-27）
 - 日付だけの列は DATE
 - 接続の時刻帯は Asia/Tokyo を設定で明示する。保存は UTC、表示は JST
 

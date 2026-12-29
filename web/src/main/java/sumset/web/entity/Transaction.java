@@ -6,13 +6,19 @@ import java.time.LocalDate;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+
 // 取引1件。金額は常に正の値で、収入か支出かはカテゴリが決める。
 @Entity
+@EntityListeners(AuditingEntityListener.class)
 @Table(name = "transactions")
 public class Transaction {
 
@@ -55,9 +61,31 @@ public class Transaction {
     @Column(name = "is_deleted")
     private boolean deleted;
 
-    @Column(name = "created_at")
+    // 作成日時。登録の時に、Springが入れる。後から書き換えない。
+    @CreatedDate
+    @Column(name = "created_at", updatable = false)
     private Instant createdAt;
 
+    // 更新日時。登録・変更の時に、Springが入れる。
+    @LastModifiedDate
     @Column (name = "updated_at")
     private Instant updatedAt;
+
+    // JPAが、DBから読んだ行をオブジェクトにする時に使う。sumsetのコードからは読まない。
+    protected Transaction() {
+    }
+
+    // 登録の時に使う。IDはDBが、作成日時と更新日時はspringが入れる。論理削除は初めはfalse。
+    public Transaction(Long userId, Long categoryId, BigDecimal amount, LocalDate transactionDate, String description,
+        Long paymentMethodId, Long depositAccountId, LocalDate settlementDate, boolean settled) {
+        this.userId = userId;
+        this.categoryId = categoryId;
+        this.amount = amount;
+        this.transactionDate = transactionDate;
+        this.description = description;
+        this.paymentMethodId = paymentMethodId;
+        this.depositAccountId = depositAccountId;
+        this.settlementDate = settlementDate;
+        this.settled = settled;
+    }
 }

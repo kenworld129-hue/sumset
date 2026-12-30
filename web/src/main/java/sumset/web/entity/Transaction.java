@@ -88,4 +88,9 @@ public class Transaction {
         this.settlementDate = settlementDate;
         this.settled = settled;
     }
+
+    // 取り消す（論理削除）。行は消さずに、フラグメンテだけ行う。更新日時は保存時にSpringが入れる。
+    public void delete() {
+        this.deleted = true;
+    }
 }

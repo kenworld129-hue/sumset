@@ -114,6 +114,28 @@ public class TransactionService {
         transactionRepository.save(transaction);
     }
 
+    // 取り消し前の確認ダイアログ用
+    // 月の一覧の中から、IDの合う行を探す。なければnull。
+    public TransactionRow findRowInMonth(MonthlyTransactions monthly, Long transactionId) {
+        for (TransactionGroup group : monthly.groups()) {
+            for (TransactionRow row : group.rows()) {
+                if (row.transactionId().equals(transactionId)) {
+                    return row;
+                }
+            }
+        }
+        return null;
+    }
+
+    // 取引を1件取り消す（論理削除）。取り消した取引の行を返す（知らせと、戻り先の月に使う）。
+    @Transactional
+    public TransactionRow delete(Long transactionId) {
+        Transaction transaction = transactionRepository.findById(transactionId)
+            .orElseThrow(() -> new TransactionNotFoundException(transactionId));
+        transaction.delete();
+        return transactionRepository.findRow(transactionId).orElseThrow();
+    }
+
     // 候補の文字から、カテゴリを探す。探す相手は、findChoicesの候補と同じ（収入か支出の片方・削除されていないもの）
     private Category findCategory(String choice, boolean income) {
         for (Category category : categoryRepository.findByIncomeAndDeletedFalseOrderByCategoryId(income)) {

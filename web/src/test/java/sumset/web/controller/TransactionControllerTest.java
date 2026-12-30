@@ -1,7 +1,10 @@
 package sumset.web.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
@@ -10,6 +13,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import java.util.Map;
+
+import jakarta.persistence.EntityManager;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
 import sumset.web.dto.LoginUser;
+import sumset.web.dto.TransactionRow;
 
 // 登録を入口（POST /transactions）からDBの行まで通してみるテスト。
 // テスト用の利用者とマスタをSQLで入れてから、ブラウザの代わりにMockMvcでPOSTして、保存された行をSQLで読む。
@@ -38,6 +44,9 @@ class TransactionControllerTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private EntityManager entityManager;
 
     private MockMvc mvc;
 
@@ -143,6 +152,140 @@ class TransactionControllerTest {
             .andExpect(view().name("transaction_form"))
             .andExpect(model().attributeHasFieldErrors("form", errorField));
         assertEquals(0, countRows());
+    }
+
+    // 取り消す: その取引の月の一覧へ戻って、知らせがでる。行は消えずに、is_deletedがtrueになり、更新日時だけが新しくなる。
+    @Test
+    void delete() throws Exception {
+        insertTransactions();
+        mvc.perform(deleteRequest("990031"))
+            .andExpect(status().isFound())
+            .andExpect(redirectedUrl("/transactions?ym=2026-10"))
+            .andExpect(flash().attribute("message", "取り消しました（2026-10-16・990001 : テストの支出・1200 円）"));
+        entityManager.flush();
+        Map<String, Object> row = transactionRow(990031L);
+        assertEquals(true, row.get("is_deleted"));
+        assertEquals(true, row.get("updated_later"));
+        assertEquals("1200", row.get("amount"));
+        assertEquals("2026-10-16 09:00:00", row.get("created"));
+        assertEquals(3, countRows());
+    }
+
+    // 取り消した行は、一覧に出なくなる。
+    @Test
+    void deletedRowIsNotListed() throws Exception {
+        insertTransactions();
+        assertTrue(listHtml().contains("取り消すテスト"));
+        mvc.perform(deleteRequest("990031")).andExpect(status().isFound());
+        assertFalse(listHtml().contains("取り消すテスト"));
+    }
+
+    // 取り消し済みの取引: 1回目と同じ返事。行は何も変わらない（更新日時も動かない）。
+    @Test
+    void deleteAlreadyDeleted() throws Exception {
+        insertTransactions();
+        mvc.perform(deleteRequest("990032"))
+            .andExpect(status().isFound())
+            .andExpect(redirectedUrl("/transactions?ym=2026-10"))
+            .andExpect(flash().attribute("message", "取り消しました（2026-10-17・990001 : テストの支出・3400 円）"));
+        entityManager.flush();
+        Map<String, Object> row = transactionRow(990032L);
+        assertEquals(true, row.get("is_deleted"));
+        assertEquals("2026-10-17 12:00:00", row.get("updated"));
+    }
+
+    // 無いID: 404。ほかの行は何も変わらない。
+    @Test
+    void deleteNotFound() throws Exception {
+        insertTransactions();
+        mvc.perform(deleteRequest("999999999")).andExpect(status().isNotFound());
+        entityManager.flush();
+        assertEquals(false, transactionRow(990031L).get("is_deleted"));
+    }
+
+    // GETでは取り消されない（405）。
+    @Test
+    void deleteByGetIsNotAllowed() throws Exception {
+        insertTransactions();
+        mvc.perform(get("/transactions/990031/delete")
+                .sessionAttr("loginUser", new LoginUser(USER_ID, "register-test")))
+            .andExpect(status().isMethodNotAllowed());
+        entityManager.flush();
+        assertEquals(false, transactionRow(990031L).get("is_deleted"));
+    }
+
+    // 確認ダイアログ: confirmのIDがその月の一覧にある時は、その行がModelにtargetの名前で入る。
+    @Test
+    void confirm() throws Exception {
+        insertTransactions();
+        TransactionRow target = (TransactionRow) mvc.perform(listRequest("990031"))
+            .andExpect(status().isOk())
+            .andExpect(view().name("transactions"))
+            .andReturn().getModelAndView().getModel().get("target");
+        assertEquals(990031L, target.transactionId());
+        assertEquals("テストの支出", target.categoryName());
+    }
+
+    // 確かめの箱を出さないもの。取り消し済みのID・別の月のID・無いID。
+    @ParameterizedTest
+    @CsvSource({ "990032", "990033", "999999999" })
+    void confirmWithoutTarget(String confirm) throws Exception {
+        insertTransactions();
+        mvc.perform(listRequest(confirm))
+            .andExpect(status().isOk())
+            .andExpect(view().name("transactions"))
+            .andExpect(model().attributeDoesNotExist("target"));
+    }
+
+    // 取り消しのテストで使う取引を、SQLで入れる。作成日時と更新日時は、過去のものにしておく。
+    private void insertTransactions() {
+        jdbc.update("""
+            INSERT INTO transactions (transaction_id, user_id, category_id, amount, transaction_date, description,
+                                      payment_method_id, settlement_date, is_settled, is_deleted, created_at, updated_at)
+            OVERRIDING SYSTEM VALUE VALUES
+                (990031, 990000, 990001, 1200, '2026-10-16', '取り消すテスト', 990021, '2026-10-16', true, false,
+                 '2026-10-16 09:00:00+09', '2026-10-16 09:00:00+09'),
+                (990032, 990000, 990001, 3400, '2026-10-17', '取り消し済みのテスト', 990021, '2026-10-17', true, true,
+                 '2026-10-17 09:00:00+09', '2026-10-17 12:00:00+09'),
+                (990033, 990000, 990001, 5600, '2026-09-30', '別の月のテスト', 990021, '2026-09-30', true, false,
+                 '2026-09-30 09:00:00+09', '2026-09-30 09:00:00+09')
+            """);
+    }
+
+    // ログイン済みのブラウザが送るのと同じ形の、取り消しのPOSTを作る。
+    private MockHttpServletRequestBuilder deleteRequest(String transactionId) {
+        return post("/transactions/" + transactionId + "/delete")
+            .sessionAttr("loginUser", new LoginUser(USER_ID, "register-test"))
+            .sessionAttr("csrfToken", "test-token")
+            .param("_csrf", "test-token");
+    }
+
+    // 2026年10月の一覧をconfirm付きで開くGETを作る。
+    private MockHttpServletRequestBuilder listRequest(String confirm) {
+        return get("/transactions")
+            .sessionAttr("loginUser", new LoginUser(USER_ID, "register-test"))
+            .param("ym", "2026-10")
+            .param("confirm", confirm);
+    }
+
+    // 2026年10月の一覧の画面（HTML）を、文字で返す。
+    private String listHtml() throws Exception {
+        return mvc.perform(get("/transactions")
+                .sessionAttr("loginUser", new LoginUser(USER_ID, "register-test"))
+                .param("ym", "2026-10"))
+            .andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsString();
+    }
+
+    // IDを条件に、1行をSQLで読む。時刻は比べやすいように、日本時刻にする。
+    private Map<String, Object> transactionRow(Long transactionId) {
+        return jdbc.queryForMap("""
+            SELECT is_deleted, amount::text AS amount, updated_at > created_at AS updated_later,
+                   to_char(created_at AT TIME ZONE 'Asia/Tokyo', 'YYYY-MM-DD HH24:MI:SS') AS created,
+                   to_char(updated_at AT TIME ZONE 'Asia/Tokyo', 'YYYY-MM-DD HH24:MI:SS') AS updated
+            FROM transactions
+            WHERE transaction_id = ?
+            """, transactionId);
     }
 
     // ログイン済みのブラウザが送るのと同じ形のPOSTを作る（日付は2026-10-16）。

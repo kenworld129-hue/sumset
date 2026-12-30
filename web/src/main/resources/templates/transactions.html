@@ -4,6 +4,15 @@
 <body>
     <header th:replace="~{fragments :: rail('収支の一覧')}"></header>
     <main>
+        <dialog class="notice" open th:if="${message}">
+            <p th:text="${message}">（ここに、取り消しの知らせが出る）</p>
+            <form method="dialog"><button class="go" type="submit" autofocus>OK</button></form>
+        </dialog>
+        <dialog class="notice" open th:if="${target}">
+            <p>このデータを取り消しますか？<span th:text="|${target.transactionDate}・${target.categoryId} : ${target.categoryName}・${target.amount} 円|">（ここに、取り消すデータの日付・カテゴリ・金額が出る）</span></p>
+            <form th:action="@{/transactions/{id}/delete(id=${target.transactionId})}" method="post"><button class="go" type="submit">取り消す</button></form>
+            <form method="dialog"><button class="link" type="submit">やめる</button></form>
+        </dialog>
         <form class="months" th:action="@{/transactions}" method="get">
             <input type="month" name="ym" th:value="${month}" aria-label="見る月">
             <button class="link" type="submit">表示</button>
@@ -19,10 +28,10 @@
             <table class="transactions">
                 <tbody th:each="group : ${monthly.groups}" th:class="${group.income} ? 'income' : 'expense'">
                     <tr class="kind">
-                        <th colspan="6">[[${group.income} ? '収入' : '支出']]<span th:text="|${group.rows.size()} 件|">（件数）</span></th>
+                        <th colspan="7">[[${group.income} ? '収入' : '支出']]<span th:text="|${group.rows.size()} 件|">（件数）</span></th>
                     </tr>
                     <tr class="head" th:unless="${group.rows.isEmpty()}">
-                        <th>ID</th><th>日付</th><th>カテゴリ</th><th class="num">金額</th><th th:text="${group.income} ? '入金先' : '支払方法'">（入金先か、支払方法）</th><th>メモ</th>
+                        <th>ID</th><th>日付</th><th>カテゴリ</th><th class="num">金額</th><th th:text="${group.income} ? '入金先' : '支払方法'">（入金先か、支払方法）</th><th>メモ</th><th></th>
                     </tr>
                     <tr th:each="row : ${group.rows}">
                         <td class="id" th:text="${row.transactionId}">（取引のID）</td>
@@ -31,6 +40,7 @@
                         <td class="num" th:text="${#numbers.formatInteger(row.amount, 0, 'COMMA')}">（金額）</td>
                         <td class="paid" th:text="${row.methodOrAccount}">（入金先か、支払方法）</td>
                         <td class="memo" th:text="${row.description}">（メモ）</td>
+                        <td class="act"><a class="link" th:href="@{/transactions(ym=${month},confirm=${row.transactionId})}">取消</a></td>
                     </tr>
                 </tbody>
             </table>

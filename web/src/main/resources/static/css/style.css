@@ -252,6 +252,19 @@ tbody:first-child .kind th { padding-top: 0; }
 .notice p span { display: block; margin-top: 0.6rem; color: var(--muted); }
 .notice .link { display: block; width: 100%; margin-top: 0.8rem; padding: 0.5rem 0; text-align: center; }
 
+/* ---- 予算入力。カテゴリごとに 1 行で、金額の欄を右に置く。四角の色は、一覧と同じ（青＝収入・橙＝支出） ---- */
+.budgets { max-width: 34rem; }
+.budgets .category { white-space: normal; }
+.budgets td.num { width: 11rem; padding-right: 0; }
+.budgets input { width: 100%; height: 2.6rem; padding: 0 0.9rem; background: var(--field); color: var(--text); font-size: 1rem; text-align: right; font-variant-numeric: tabular-nums; }
+.budgets .error { display: block; margin: 0.3rem 0 0; color: var(--warn); font-size: 0.9rem; text-align: left; white-space: normal; }
+.budgets .go { margin-top: 1.6rem; }
+
+/* 予算入力の画面だけ、背景の模様を方眼にする（ログインの .door と同じで、body のクラスで、模様の変数を差し替える）。模様の色と大きさは、ログイン後のほかの画面と同じ */
+.plan {
+    --art: url("grid.svg");
+}
+
 /* ---- 幅が足りない時（スマホと、縦に持ったタブレット）の収支の一覧。1 件を 2 段に折る。上＝日付・カテゴリ・金額、下＝ID・メモ・支払方法か入金先 ---- */
 @media (max-width: 1000px) {
     .totals dd { font-size: 3.6rem; }

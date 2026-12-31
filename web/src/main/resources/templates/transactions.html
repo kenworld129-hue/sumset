@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('収支の一覧')}"></head>
+<head th:replace="~{fragments :: head('収支一覧')}"></head>
 <body>
-    <header th:replace="~{fragments :: rail('収支の一覧')}"></header>
+    <header th:replace="~{fragments :: rail('収支一覧')}"></header>
     <main>
         <dialog class="notice" open th:if="${message}">
             <p th:text="${message}">（ここに、取り消しの知らせが出る）</p>

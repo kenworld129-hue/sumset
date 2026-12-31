@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('予算入力')}"></head>
+<body class="plan">
+    <header th:replace="~{fragments :: rail('予算入力')}"></header>
+    <main>
+        <dialog class="notice" open th:if="${message}">
+            <p th:text="${message}">（ここに、保存の知らせが出る）</p>
+            <form method="dialog"><button class="go" type="submit" autofocus>OK</button></form>
+        </dialog>
+        <form class="months" th:action="@{/budgets}" method="get">
+            <input type="month" name="ym" th:value="${month}" aria-label="予算を入れる月">
+            <button class="link" type="submit">表示</button>
+        </form>
+        <dl class="totals">
+            <div th:each="group : ${groups}" th:class="${group.income} ? 'income' : 'expense'">
+                <dt th:text="${group.income} ? '収入' : '支出'">（収入か、支出）</dt>
+                <dd th:text="${#numbers.formatInteger(group.total, 0, 'COMMA')}">（その予算の合計）</dd>
+            </div>
+        </dl>
+        <form class="budgets" th:action="@{/budgets(ym=${month})}" th:object="${form}" method="post">
+            <table>
+                <tbody th:each="group : ${groups}" th:class="${group.income} ? 'income' : 'expense'">
+                    <tr class="kind">
+                        <th colspan="2">[[${group.income} ? '収入' : '支出']]</th>
+                    </tr>
+                    <tr th:each="row : ${group.rows}">
+                        <td class="category"><label th:for="|amounts${row.categoryId}|" th:text="|${row.categoryId} : ${row.categoryName}|">（カテゴリのIDと名前）</label></td>
+                        <td class="num"><input type="text" th:field="*{amounts[__${row.categoryId}__]}" inputmode="numeric" pattern="0|[1-9][0-9]*" title="0 以上の整数を、半角の数字で入れてください（12 桁まで）" maxlength="12" autocomplete="off" required><span class="error" th:errors="*{amounts[__${row.categoryId}__]}">（ここに、金額のエラーが出る）</span></td>
+                    </tr>
+                </tbody>
+            </table>
+            <button class="go" type="submit">保存する</button>
+        </form>
+    </main>
+</body>
+</html>

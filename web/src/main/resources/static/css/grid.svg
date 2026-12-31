@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMaxYMax slice" fill="none" stroke="#000">
+  <defs><linearGradient id="f" gradientUnits="userSpaceOnUse" x1="1600" y1="1000" x2="1119" y2="904"><stop offset="0" stop-color="#000" stop-opacity="1"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient></defs>
+  <line x1="1600" y1="1000" x2="1600" y2="40" stroke="url(#f)" stroke-width="5"/>
+  <line x1="1520" y1="1000" x2="1520" y2="40" stroke="url(#f)" stroke-width="3" opacity="0.8"/>
+  <line x1="1440" y1="1000" x2="1440" y2="40" stroke="url(#f)" stroke-width="3" opacity="0.8"/>
+  <line x1="1360" y1="1000" x2="1360" y2="40" stroke="url(#f)" stroke-width="3" opacity="0.8"/>
+  <line x1="1280" y1="1000" x2="1280" y2="40" stroke="url(#f)" stroke-width="5"/>
+  <line x1="1200" y1="1000" x2="1200" y2="40" stroke="url(#f)" stroke-width="3" opacity="0.8"/>
+  <line x1="1120" y1="1000" x2="1120" y2="40" stroke="url(#f)" stroke-width="3" opacity="0.8"/>
+  <line x1="1600" y1="1000" x2="1000" y2="1000" stroke="url(#f)" stroke-width="5"/>
+  <line x1="1600" y1="920" x2="1000" y2="920" stroke="url(#f)" stroke-width="3" opacity="0.8"/>
+  <line x1="1600" y1="840" x2="1000" y2="840" stroke="url(#f)" stroke-width="3" opacity="0.8"/>
+  <line x1="1600" y1="760" x2="1000" y2="760" stroke="url(#f)" stroke-width="3" opacity="0.8"/>
+  <line x1="1600" y1="680" x2="1000" y2="680" stroke="url(#f)" stroke-width="5"/>
+  <line x1="1600" y1="600" x2="1000" y2="600" stroke="url(#f)" stroke-width="3" opacity="0.8"/>
+  <line x1="1600" y1="520" x2="1000" y2="520" stroke="url(#f)" stroke-width="3" opacity="0.8"/>
+  <line x1="1600" y1="440" x2="1000" y2="440" stroke="url(#f)" stroke-width="3" opacity="0.8"/>
+  <line x1="1600" y1="360" x2="1000" y2="360" stroke="url(#f)" stroke-width="5"/>
+  <line x1="1600" y1="280" x2="1000" y2="280" stroke="url(#f)" stroke-width="3" opacity="0.8"/>
+  <line x1="1600" y1="200" x2="1000" y2="200" stroke="url(#f)" stroke-width="3" opacity="0.8"/>
+  <line x1="1600" y1="120" x2="1000" y2="120" stroke="url(#f)" stroke-width="3" opacity="0.8"/>
+</svg>

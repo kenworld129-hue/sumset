@@ -9,6 +9,7 @@
 
 - [DB 再設計ノート](docs/db_redesign_notes.md): 旧版のスキーマの棚卸し（Before）と、R1 で作る 6 テーブルの設計方針・ER 図
 - [アーキテクチャ（web）](docs/architecture.md): リクエストが画面になって返るまでの流れ、パッケージ（層）の分け方、登録と入力の検査・取り消し・予算の保存・予算と実績の集計の決まり、ログインとリクエストの検査の作り、画面の共通の部品、テストの分け方
+- [R1 の通しテストシナリオ](docs/test_scenario_r1.md): ブラウザで 4 つのパターン（現金の支出・カードの支出・収入・予算）を通して、画面の表示と DB の行を確かめた手順と結果
 - [ADR](docs/adr/): 設計判断の記録
 
 ## 開発 DB の起動
@@ -19,7 +20,7 @@ PostgreSQL 17 を Docker で動かします。ホストの localhost:15432 で�
 cp .env.example .env    # POSTGRES_PASSWORD を書き換える
 docker compose up -d
 docker compose ps    # STATUS(healthy) を確認
-psql -h localhost -p 15432 -U sumset -d sumset
+psql -h localhost -p 15432 -U sumset001 -d sumset
 ```
 
 止めるときは `docker compose down`。データは Docker の volume に残ります。
@@ -29,20 +30,20 @@ psql -h localhost -p 15432 -U sumset -d sumset
 `db/migrations/` の SQL を番号順に psql で適用します。`-1` は 1 ファイルを 1 トランザクションで流す指定（途中で失敗すれば全部戻る）、`-v ON_ERROR_STOP=1` は最初のエラーで止める指定です。一度適用したファイルは書き換えず、変更は次の番号のファイルで行います。
 
 ```bash
-psql -h localhost -p 15432 -U sumset -d sumset -v ON_ERROR_STOP=1 -1 -f db/migrations/001_initial_schema.sql
-psql -h localhost -p 15432 -U sumset -d sumset -f db/checks/fk_types.sql    # 外部キーの型が参照先と一致するか検査（type_matches がすべて t）
+psql -h localhost -p 15432 -U sumset001 -d sumset -v ON_ERROR_STOP=1 -1 -f db/migrations/001_initial_schema.sql
+psql -h localhost -p 15432 -U sumset001 -d sumset -f db/checks/fk_types.sql    # 外部キーの型が参照先と一致するか検査（type_matches がすべて t）
 ```
 
 開発用のダミーデータは `db/seed/dev_data.sql` です。migrations を適用した直後の空の DB に 1 回だけ流します（二度目は一意制約違反で止まり、何も変わりません）。ログインのパスワードは 2 人とも `sumset-demo` です。
 
 ```bash
-psql -h localhost -p 15432 -U sumset -d sumset -v ON_ERROR_STOP=1 -1 -f db/seed/dev_data.sql
+psql -h localhost -p 15432 -U sumset001 -d sumset -v ON_ERROR_STOP=1 -1 -f db/seed/dev_data.sql
 ```
 
-やり直すときは DB を空にしてから、migrations と seed を順に流し直します（消えるのは sumset データベースの中身だけ）。
+やり直すときは DB を空にしてから、migrations と seed を順に流し直します（消えるのは sumset データベースの中身だけ）。アプリを動かしている時は、先に止めます（アプリが DB に繋がっている間は、`dropdb` が失敗します）。
 
 ```bash
-dropdb -h localhost -p 15432 -U sumset sumset && createdb -h localhost -p 15432 -U sumset sumset
+dropdb -h localhost -p 15432 -U sumset001 sumset && createdb -h localhost -p 15432 -U sumset001 sumset
 ```
 
 パスワードのハッシュは `db/tools/HashPassword.java` で作れます（Java 17 と Maven が必要）。初回だけ、道具が使う jar を `db/tools/lib/` に取得します。
@@ -61,7 +62,7 @@ java -cp 'lib/*' HashPassword.java    # パスワードを 2 回入力すると�
 ```bash
 cd web
 # DB_PASSWORD の ... は、.env の POSTGRES_PASSWORD と同じ値にする
-export DB_URL=jdbc:postgresql://localhost:15432/sumset DB_USER=sumset DB_PASSWORD=...
+export DB_URL=jdbc:postgresql://localhost:15432/sumset DB_USER=sumset001 DB_PASSWORD=...
 ./mvnw spring-boot:run
 ```
 
@@ -91,6 +92,8 @@ cd web
 
 テストは 3 種類です。決済日の計算の単体テスト、金額の入力の形のテスト（取引と予算）、入口（GET・POST）から DB まで通すテスト（取引の登録と取り消し・予算の保存・予算と実績の集計）です。通しのテストは、テスト用の利用者とマスタを自分で入れて、終わると巻き戻すので、開発 DB には何も残りません（seed を流していない DB でも動きます）。
 
+自動テストとは別に、ブラウザで 4 つのパターンを通して、画面の表示と DB の行を確かめた手順と結果を、[R1 の通しテストシナリオ](docs/test_scenario_r1.md) に残しています。
+
 ## CI（GitHub Actions）
 
 GitHub Actions で、次の 2 つを自動で実行します。
@@ -109,6 +112,6 @@ java -cp target/classes sumset.bootcamp.Bootcamp    # プログラムの中に�
 
 # 開発 DB から seed の 2026 年 10 月分を読んで集計（migrations と seed を流した後）。上と同じ結果が出る
 # 接続情報は環境変数で渡す。DB_PASSWORD の ... は、.env の POSTGRES_PASSWORD と同じ値にする
-export DB_URL=jdbc:postgresql://localhost:15432/sumset DB_USER=sumset DB_PASSWORD=...
+export DB_URL=jdbc:postgresql://localhost:15432/sumset DB_USER=sumset001 DB_PASSWORD=...
 mvn clean compile exec:java -Dexec.mainClass=sumset.bootcamp.JdbcBootcamp
 ```

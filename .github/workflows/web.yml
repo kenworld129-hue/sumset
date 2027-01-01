@@ -35,7 +35,7 @@ jobs:
           PGPASSWORD: change-me   # .env.example の値。CI の中だけの使い捨ての DB なので、秘密ではない
         run: |
           for f in db/migrations/*.sql; do
-            psql -h localhost -p 15432 -U sumset -d sumset -v ON_ERROR_STOP=1 -1 -f "$f"
+            psql -h localhost -p 15432 -U sumset001 -d sumset -v ON_ERROR_STOP=1 -1 -f "$f"
           done
 
       - name: Java 17 を用意する
@@ -49,6 +49,6 @@ jobs:
         working-directory: web
         env:
           DB_URL: jdbc:postgresql://localhost:15432/sumset
-          DB_USER: sumset
+          DB_USER: sumset001
           DB_PASSWORD: change-me
         run: ./mvnw -B verify

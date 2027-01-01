@@ -262,7 +262,7 @@ tbody:first-child .kind th { padding-top: 0; }
 .budgets .error { display: block; margin: 0.3rem 0 0; color: var(--warn); font-size: 0.9rem; text-align: left; white-space: normal; }
 .budgets .go { margin-top: 1.6rem; }
 
-/* 予算入力の画面だけ、背景の模様を方眼にする（ログインの .door と同じで、body のクラスで、模様の変数を差し替える）。模様の色と大きさは、ログイン後のほかの画面と同じ */
+/* 予算入力と予算実績比較の画面は、背景の模様を方眼にする（ログインの .door と同じで、body のクラスで、模様の変数を差し替える）。模様の色と大きさは、ログイン後のほかの画面と同じ */
 .plan {
     --art: url("grid.svg");
 }

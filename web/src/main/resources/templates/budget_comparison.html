@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('予算実績比較')}"></head>
+<body class="plan">
+    <header th:replace="~{fragments :: rail('予算実績比較')}"></header>
+    <main>
+        <form class="months" th:action="@{/budgets/comparison}" method="get">
+            <input type="month" name="ym" th:value="${month}" aria-label="見る月">
+            <button class="link" type="submit">表示</button>
+        </form>
+        <dl class="totals">
+            <div th:each="group : ${comparison.groups}" th:class="${group.income} ? 'income' : 'expense'">
+                <dt th:text="${group.income} ? '収入の差額' : '支出の差額'">（収入の差額か、支出の差額）</dt>
+                <dd th:classappend="${group.over} ? 'over'" th:text="${#numbers.formatInteger(group.difference, 0, 'COMMA')}">（差額の合計）</dd>
+            </div>
+        </dl>
+        <div class="table-wrap">
+            <table class="comparison">
+                <tbody th:each="group : ${comparison.groups}" th:class="${group.income} ? 'income' : 'expense'">
+                    <tr class="kind">
+                        <th colspan="4">[[${group.income} ? '収入' : '支出']]</th>
+                    </tr>
+                    <tr class="head">
+                        <th>カテゴリ</th><th class="num">予算</th><th class="num">実績</th><th class="num">差額</th>
+                    </tr>
+                    <tr th:each="row : ${group.rows}" th:classappend="${row.over} ? 'over'">
+                        <td class="category">
+                            <span th:text="|${row.categoryId} : ${row.categoryName}|">（カテゴリのIDと名前）</span>
+                            <div class="bars" th:if="${row.hasBudget}">
+                                <progress class="budget" th:max="${row.barMax}" th:value="${row.budget}" aria-label="予算"></progress>
+                                <progress class="actual" th:max="${row.barMax}" th:value="${row.actual}" aria-label="実績"></progress>
+                            </div>
+                        </td>
+                        <td class="num" th:text="${#numbers.formatInteger(row.budget, 0, 'COMMA')}">（予算）</td>
+                        <td class="num" th:text="${#numbers.formatInteger(row.actual, 0, 'COMMA')}">（実績）</td>
+                        <td class="num diff" th:text="${#numbers.formatInteger(row.difference, 0, 'COMMA')}">（差額）</td>
+                    </tr>
+                    <tr class="sum" th:classappend="${group.over} ? 'over'">
+                        <td>合計</td>
+                        <td class="num" th:text="${#numbers.formatInteger(group.budgetTotal, 0, 'COMMA')}">（予算の合計）</td>
+                        <td class="num" th:text="${#numbers.formatInteger(group.actualTotal, 0, 'COMMA')}">（実績の合計）</td>
+                        <td class="num diff" th:text="${#numbers.formatInteger(group.difference, 0, 'COMMA')}">（差額の合計）</td>
+                    </tr>
+                </tbody>
+                <tbody class="balance">
+                    <tr class="sum">
+                        <td>差引</td>
+                        <td class="num" th:text="${#numbers.formatInteger(comparison.budgetBalance, 0, 'COMMA')}">（予算の差引）</td>
+                        <td class="num" th:text="${#numbers.formatInteger(comparison.actualBalance, 0, 'COMMA')}">（実績の差引）</td>
+                        <td class="num" th:text="${#numbers.formatInteger(comparison.difference, 0, 'COMMA')}">（差引の差額）</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>

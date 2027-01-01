@@ -16,6 +16,8 @@
     --warn: #ffb49a;                          /* エラーの文字 */
     --panel: #12336f;                         /* 知らせの箱の地 */
     --shade: rgba(2, 9, 26, 0.62);            /* 知らせの箱の外に掛ける影 */
+    --budget: 54, 162, 235;                   /* 予算の棒（旧版のグラフと同じ青）。rgb の 3 つの数字で持つ */
+    --actual: 255, 99, 132;                   /* 実績の棒（旧版のグラフと同じ、ピンクがかった赤）。rgb の 3 つの数字で持つ */
 
     --rail: 11rem;                            /* 左の柱の幅 */
     --left: 3rem;                             /* 中身の左の余白 */
@@ -264,6 +266,28 @@ tbody:first-child .kind th { padding-top: 0; }
 .plan {
     --art: url("grid.svg");
 }
+
+/* ---- 予算実績比較。カテゴリごとに 1 行で、予算・実績・差額を右に並べる。予算を超えた支出は、差額の色を変える。背景の模様は、予算入力と同じ方眼（body の .plan） ---- */
+.comparison { max-width: 46rem; }
+.comparison .category { white-space: normal; }
+.comparison td.num:last-child, .comparison th.num:last-child { padding-right: 0; }
+.comparison .sum td { border-top: 1px solid var(--glass-line); font-weight: 600; }
+.over .diff, .totals .over { color: var(--warn); }
+
+/* 差引の行。支出の合計の下に、収入と支出の段の間と同じ空きを取って置く */
+.comparison .balance::before { content: ""; display: table-row; height: 2.4rem; }
+
+/* 予算と実績の棒。予算が入っている行の、カテゴリの名前の下に 2 本置く（上が予算・下が実績）。HTML の progress を使う（JavaScript なし）。
+   予算の棒は、どの行でも同じ長さ（左から 3 分の 2）。実績の棒は、予算に対する割合で伸びて、予算を超えると、予算の棒を追い越す（右の端まで）。
+   色と塗り方は、旧版のグラフと同じ（半分の濃さの塗りに、同じ色の細い縁）。縁は、内側の影で描く（実績が 0 の時に、縁だけが残らないように） */
+.comparison .bars { margin-top: 0.4rem; }
+.comparison progress { display: block; width: 100%; height: 0.5rem; border: 0; background: none; -webkit-appearance: none; appearance: none; }
+.comparison progress + progress { margin-top: 0.15rem; }
+.comparison progress::-webkit-progress-bar { background: none; }
+.comparison progress::-webkit-progress-value { background: rgba(var(--actual), 0.5); box-shadow: inset 0 0 0 1px rgb(var(--actual)); }
+.comparison progress::-moz-progress-bar { background: rgba(var(--actual), 0.5); box-shadow: inset 0 0 0 1px rgb(var(--actual)); }
+.comparison .budget::-webkit-progress-value { background: rgba(var(--budget), 0.5); box-shadow: inset 0 0 0 1px rgb(var(--budget)); }
+.comparison .budget::-moz-progress-bar { background: rgba(var(--budget), 0.5); box-shadow: inset 0 0 0 1px rgb(var(--budget)); }
 
 /* ---- 幅が足りない時（スマホと、縦に持ったタブレット）の収支の一覧。1 件を 2 段に折る。上＝日付・カテゴリ・金額、下＝ID・メモ・支払方法か入金先 ---- */
 @media (max-width: 1000px) {

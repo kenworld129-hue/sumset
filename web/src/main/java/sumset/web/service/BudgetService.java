@@ -12,6 +12,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import sumset.web.dto.BudgetGroup;
 import sumset.web.dto.BudgetRow;
+import sumset.web.dto.ComparisonGroup;
+import sumset.web.dto.ComparisonRow;
+import sumset.web.dto.MonthlyComparison;
 import sumset.web.repository.BudgetRepository;
 
 @Service
@@ -61,5 +64,29 @@ public class BudgetService {
             changed += budgetRepository.upsert(userId, row.categoryId(), budgetMonth, amount);
         }
         return changed;
+    }
+
+    // 1ヶ月分の予算と実績を収入と支出に分けて返す。実績は、取引日がその月の取引の合計。差引（収入 - 支出）もつける。
+    public MonthlyComparison findComparison(YearMonth month) {
+        List<ComparisonRow> rows = budgetRepository.findComparisonRows(month.atDay(1), month.plusMonths(1).atDay(1));
+        ComparisonGroup income = pickComparison(rows, true);
+        ComparisonGroup expense = pickComparison(rows, false);
+        return new MonthlyComparison(List.of(income, expense), income.budgetTotal().subtract(expense.budgetTotal()),
+            income.actualTotal().subtract(expense.actualTotal()));
+    }
+
+    // 収入か支出の片方だけを抜き出して、予算の合計と実績の合計をつける。
+    private ComparisonGroup pickComparison(List<ComparisonRow> rows, boolean income) {
+        List<ComparisonRow> picked = new ArrayList<>();
+        BigDecimal budgetTotal = BigDecimal.ZERO;
+        BigDecimal actualTotal = BigDecimal.ZERO;
+        for (ComparisonRow row : rows) {
+            if (row.income() == income) {
+                picked.add(row);
+                budgetTotal = budgetTotal.add(row.budget());
+                actualTotal = actualTotal.add(row.actual());
+            }
+        }
+        return new ComparisonGroup(income, picked, budgetTotal, actualTotal);
     }
 }

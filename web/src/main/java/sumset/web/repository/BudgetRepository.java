@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.NativeQuery;
 
 import sumset.web.dto.BudgetRow;
+import sumset.web.dto.ComparisonRow;
 import sumset.web.entity.Budget;
 
 public interface BudgetRepository extends JpaRepository<Budget, Long> {
@@ -38,4 +39,26 @@ public interface BudgetRepository extends JpaRepository<Budget, Long> {
                 WHERE budgets.amount <> EXCLUDED.amount
             """)
     int upsert(Long userId, Long categoryId, LocalDate month, BigDecimal amount);
+
+    // カテゴリごとにその月の予算と実績を並べて返す。fromはその月の1日（予算の月と同じ値）、toは翌月の1日。ID順。
+    // 実績は取引日が基準で考える。未決済の支出も計上する。
+    // 予算の行がないカテゴリは予算を0に、実績がないカテゴリは実績を0にして返す。
+    // 対象は、「削除されていないもの」と「現時点で削除されていてもその月に予算（0より大きい）か、実績があるもの」。
+    // 暫定処理（2027-01-01）: 実績はtransactionsテーブルを直接集計している。マートテーブルができたら、actualsの箇所をそのテーブルに差し替える予定（ADR-003）。
+    @NativeQuery("""
+            WITH actuals AS (
+                SELECT t.category_id, SUM(t.amount) AS total
+                FROM transactions t
+                WHERE t.transaction_date >= :from AND t.transaction_date < :to
+                  AND t.is_deleted = false
+                GROUP BY t.category_id
+            )
+            SELECT c.category_id, c.category_name, c.is_income, COALESCE(b.amount, 0), COALESCE(a.total, 0)
+            FROM categories c
+            LEFT JOIN budgets b ON b.category_id = c.category_id AND b.budget_month = :from
+            LEFT JOIN actuals a ON a.category_id = c.category_id
+            WHERE c.is_deleted = false OR b.amount > 0 OR a.total IS NOT NULL
+            ORDER BY c.category_id
+            """)
+    List<ComparisonRow> findComparisonRows(LocalDate from, LocalDate to);
 }

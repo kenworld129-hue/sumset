@@ -72,4 +72,13 @@ public class BudgetController {
         redirectAttributes.addFlashAttribute("message", "保存しました（" + month + "・変更 " + changed + " 件）");
         return "redirect:/budgets?ym=" + month;
     }
+
+    // 予算実績比較。ymが無いときは今月を出す。
+    @GetMapping("/budgets/comparison")
+    public String comparison(@RequestParam(name = "ym", required = false) YearMonth ym, Model model) {
+        YearMonth month = (ym == null) ? YearMonth.now() : ym;
+        model.addAttribute("month", month);
+        model.addAttribute("comparison", budgetService.findComparison(month));
+        return "budget_comparison";
+    }
 }

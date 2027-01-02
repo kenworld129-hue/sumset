@@ -101,6 +101,15 @@ GitHub Actions で、次の 2 つを自動で実行します。
 - [web](.github/workflows/web.yml): `main` への push で、`web/` や `db/migrations/` などが変わった時に動きます。開発 DB と同じ `compose.yml` で PostgreSQL を起こし、migrations を流してから、`./mvnw verify`（ビルドとテスト）を実行します
 - [gitleaks](.github/workflows/gitleaks.yml): すべての push で、パスワードや API キーなどの混入を検査します
 
+## 稼働環境（本番）
+
+自宅のサーバーの上の Linux（Ubuntu）の仮想マシンで動かしています。インターネットには公開せず、VPN（Tailscale）に参加している端末（家族の PC とスマホ）だけから繋ぎます。
+
+- アプリ: `web/` で `./mvnw clean package` を流して作った jar を、systemd のサービスとして動かします（テストも走るので、「テスト」の節と同じ準備が要ります）。サーバーの起動と一緒に起きて、異常に終わった時は自動で起こし直す設定です。ユニットの見本は [deploy/sumset.service](deploy/sumset.service) です
+- DB: 同じマシンの PostgreSQL 17 です（待ち受けは、そのマシンの中だけ）。スキーマは、開発 DB と同じ `db/migrations/` を流して作ります
+- 接続情報: `DB_URL`・`DB_USER`・`DB_PASSWORD` を、サーバーの上に置いた環境変数のファイルから渡します（リポジトリには入れません）。同じファイルで `SPRING_JPA_SHOW_SQL=false` も渡して、本番では SQL のログを止めています
+- マスタ: 本番のマスタ（利用者・カテゴリ・口座・支払方法）は、リポジトリの外で管理する SQL で入れます。`db/seed/dev_data.sql` は、開発用のダミーです
+
 ## Java の学習用ミニプログラム（bootcamp）
 
 `bootcamp/` は、アプリ本体（`web/`）を書く前に Java の基本を確かめた、小さな Maven プロジェクトです（Java 17 と Maven が必要。アプリ本体からは使いません）。取引のクラスと List・Map・Optional で、収支の合計・カテゴリ別の合計・ID での検索を出す `Bootcamp` と、同じ集計を、素の JDBC で開発 DB から読んで出す `JdbcBootcamp` があります。

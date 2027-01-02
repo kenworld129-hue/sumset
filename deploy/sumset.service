@@ -1,0 +1,24 @@
+# sumset の web アプリ（Spring Boot の jar）を、サーバーの起動と一緒に動かす。置き場は /etc/systemd/system/sumset.service
+[Unit]
+Description=sumset web (Spring Boot)
+# ネットワークと PostgreSQL が上がった後に起こす
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+# アプリ専用の利用者で動かす（root では動かさない）
+User=sumset
+Group=sumset
+WorkingDirectory=/opt/sumset
+# DB の接続情報などは、このファイルから環境変数として渡す（中身はサーバーの上にだけ置く）
+EnvironmentFile=/etc/sumset/sumset.env
+ExecStart=/usr/bin/java -jar /opt/sumset/sumset-web.jar
+# Java は、止める合図（SIGTERM）で終わると、終了コードが 143 になる。これを正常な終わり方として扱う
+SuccessExitStatus=143
+# 異常に終わった時は、5 秒待って起こし直す（DB がまだ上がっていなかった時も、ここで起き直る）
+Restart=on-failure
+RestartSec=5
+
+[Install]
+# サーバーの起動の時に、自動で起こす（systemctl enable で効く）
+WantedBy=multi-user.target
